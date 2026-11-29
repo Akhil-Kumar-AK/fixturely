@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #e4572e;
+  --brand-ink: #ffffff;
+  --brand-text: #b8401c;
+  --secondary: #1f6feb;
+  --secondary-ink: #ffffff;
+  --accent: #e4572e;
+  --accent-ink: #ffffff;
+  --accent-text: #b8401c;
+  color-scheme: light;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { @apply font-display tracking-tight; }
+/* Grid children may shrink below their content width (prevents page-level horizontal scroll). */
+.grid > * { min-width: 0; }
+
+/* Focus rings everywhere keyboard users land */
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+@layer components {
+  .card { @apply bg-white rounded-card shadow-card border border-line/70; }
+  .lift { transition: transform .18s ease, box-shadow .18s ease; }
+  .lift:hover { transform: translateY(-3px); @apply shadow-lift; }
+  .ctl { @apply h-11 rounded-ctl border border-line bg-white px-3 text-[15px] text-ink transition-colors; }
+  .ctl:hover { border-color: #cfc8b8; }
+  .ctl-label { @apply mb-1.5 block text-[13px] font-semibold text-muted; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-ctl px-4 text-[15px] font-semibold transition select-none disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); }
+  .btn-primary:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 8px 18px -8px var(--brand); }
+  .btn-ghost { @apply bg-white text-ink border border-line; }
+  .btn-ghost:not(:disabled):hover { @apply bg-paper; transform: translateY(-2px); }
+  .btn-danger { @apply bg-white border border-red-200 text-red-700; }
+  .btn-danger:hover { @apply bg-red-50; }
+  .icon-btn { @apply inline-grid h-10 w-10 place-items-center rounded-ctl text-ink/70 transition hover:bg-paper hover:text-ink; }
+  .mono { @apply font-mono; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; }
+}
+
+@media (max-width: 640px) {
+  .icon-btn { @apply h-11 w-11; }
+}
+
+/* Progress ring */
+.ring-track { transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1); }
+
+/* Confetti */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0,-20px,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 420px, 0) rotate(var(--rot)); opacity: 0; }
+}
+.confetti-piece { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: confetti-fall var(--dur) ease-in forwards; animation-delay: var(--delay); }
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in .18s ease-out; }
+
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.rise { transform-origin: bottom; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---------- Visual language: patterns (drawn in currentColor), outline type, ticker ---------- */
+.pat { position: absolute; inset: 0; pointer-events: none; }
+.pat-stripes { background-image: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 14px); }
+.pat-dots { background-image: radial-gradient(currentColor 1.6px, transparent 1.8px); background-size: 14px 14px; }
+.pat-grid { background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 22px 22px; }
+.pat-chevron { background-image: linear-gradient(135deg, currentColor 25%, transparent 25%), linear-gradient(225deg, currentColor 25%, transparent 25%); background-size: 24px 24px; background-position: 0 0, 12px 0; }
+.pat-checker { background-image: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0); background-size: 26px 26px; }
+.pat-rings { background-image: repeating-radial-gradient(circle at 85% 30%, currentColor 0 1.5px, transparent 1.5px 16px); }
+.pat-waves { background-image: radial-gradient(circle at 50% 120%, transparent 14px, currentColor 15px 16px, transparent 17px); background-size: 28px 18px; }
+.pat-zig { background-image: linear-gradient(135deg, transparent 45%, currentColor 45% 55%, transparent 55%), linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%); background-size: 20px 10px; }
+
+.text-outline { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+.text-outline-thin { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px currentColor; }
+.slant { clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); }
+.slant-l { clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.noise-glow { background: radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,.28), transparent 60%); }
+
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker 40s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-8px) rotate(var(--r,0deg)); } }
+.floaty { animation: floaty 5s ease-in-out infinite; }
+
+@keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-20deg); }
+.shine:hover::after { animation: shine .9s ease; }
+
+.perf { background-image: radial-gradient(circle, var(--paper, #f4f1ea) 4px, transparent 4.5px); background-size: 4px 14px; background-repeat: repeat-y; }
+
+/* ---------- 3D game objects (banner strip) ---------- */
+.o3d-stage { perspective: 420px; }
+.o3d-preserve { transform-style: preserve-3d; }
+@keyframes o3d-roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes o3d-bounce { 0%,100% { transform: translateY(0) scale(1.04,.96); } 12% { transform: translateY(-4px) scale(1); } 50% { transform: translateY(-26px); } 88% { transform: translateY(-4px) scale(1); } }
+@keyframes o3d-shadow { 0%,100% { transform: scale(1); opacity: .45; } 50% { transform: scale(.55); opacity: .18; } }
+@keyframes o3d-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes o3d-cube { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
+@keyframes o3d-disc { from { transform: rotateX(62deg) rotateZ(0deg); } to { transform: rotateX(62deg) rotateZ(360deg); } }
+@keyframes o3d-swing { 0%,100% { transform: rotateY(-35deg) rotateZ(-14deg); } 50% { transform: rotateY(35deg) rotateZ(14deg); } }
+@keyframes o3d-shuttle { 0%,100% { transform: translateY(0) rotateZ(-18deg) rotateY(0deg); } 50% { transform: translateY(-12px) rotateZ(18deg) rotateY(180deg); } }
+@keyframes o3d-kick { 0%,55% { transform: rotateX(0deg); } 75% { transform: rotateX(-300deg); } 100% { transform: rotateX(-360deg); } }
+@keyframes o3d-rope { from { background-position: 0 0; } to { background-position: 28px 0; } }
+@keyframes o3d-flag { 0%,100% { transform: translateX(-6px) rotate(-6deg); } 50% { transform: translateX(6px) rotate(6deg); } }
+@keyframes o3d-arc { 0% { transform: translate(-26px, 18px) scale(.8); } 50% { transform: translate(0, -20px) scale(1); } 100% { transform: translate(26px, 18px) scale(.8); } }
+@keyframes o3d-glow { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes o3d-orbit { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+@keyframes o3d-spinY { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes o3d-floor { from { transform: rotateX(70deg) rotateZ(0deg); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+@keyframes cr-striker { 0%, 10% { transform: translate(0, 0); } 30% { transform: translate(-11px, -22px); } 36% { transform: translate(-9px, -18px); } 70%, 100% { transform: translate(0, 0); } }
+@keyframes cr-coin { 0%, 28% { transform: translate(0, 0) scale(1); opacity: 1; } 56% { transform: translate(-26px, -18px) scale(.95); opacity: 1; } 64% { transform: translate(-29px, -21px) scale(.35); opacity: 0; } 86% { transform: translate(0, 0) scale(.35); opacity: 0; } 100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes cr-queen { 0%, 30% { transform: translate(0, 0); } 44% { transform: translate(5px, 3px); } 70%, 100% { transform: translate(0, 0); } }
+@keyframes cr-pocket { 0%, 54% { box-shadow: 0 0 0 0 rgba(253,224,71,0); } 62% { box-shadow: 0 0 0 5px rgba(253,224,71,.85); } 80%, 100% { box-shadow: 0 0 0 0 rgba(253,224,71,0); } }
+
+.holo { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.42) 38%, rgba(255,170,240,.28) 46%, rgba(140,240,255,.28) 54%, transparent 66%); background-size: 260% 260%; background-position: 0% 0%; mix-blend-mode: overlay; transition: background-position 1s ease; }
+.group:hover .holo { background-position: 100% 100%; }
+
+/* Interactive stage + overview arena */
+@keyframes stage-spin { to { transform: rotate(360deg); } }
+@keyframes stage-pulse { 0% { transform: scale(.25); opacity: .55; } 100% { transform: scale(1.05); opacity: 0; } }
+@keyframes stage-shock { 0% { transform: scale(.15); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes stage-launch { 0% { transform: translateY(0) rotate(0) scale(1); } 35% { transform: translateY(-38px) rotate(200deg) scale(1.15); } 70% { transform: translateY(5px) rotate(360deg) scale(.94, 1.04); } 100% { transform: none; } }
+@keyframes stage-spark { 0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-78px) scale(.3); opacity: 0; } }
+@keyframes arena-spin { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+@keyframes arena-counter { from { transform: rotateZ(0deg) rotateX(-64deg); } to { transform: rotateZ(-360deg) rotateX(-64deg); } }
+@keyframes flip-in { from { transform: rotateX(-90deg); opacity: 0; } to { transform: rotateX(0); opacity: 1; } }
+.flip-in { animation: flip-in .6s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 50%; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .lift:hover, .btn-primary:hover, .btn-ghost:hover { transform: none !important; }
+  .confetti-piece { display: none; }
+  .ticker-track { animation: none; }
+  .floaty { animation: none; }
+}
+
+/* liquid wave edge for game-wall tiles (drawn in currentColor) */
+@keyframes wave-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.wave { background-image: radial-gradient(circle at 6px 8px, currentColor 6px, transparent 6.5px); background-size: 12px 8px; background-repeat: repeat-x; animation: wave-x 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .wave { animation: none; } }
+
+/* stadium floodlight sweep */
+@keyframes beam-left { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes beam-right { from { transform: rotate(7deg); } to { transform: rotate(-7deg); } }
+
+/* onboarding draft cards */
+@keyframes stage-flip { 0% { transform: perspective(500px) rotateY(-90deg); } 100% { transform: perspective(500px) rotateY(0); } }
+@keyframes slot-in { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
