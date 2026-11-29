@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { GAMES } from '../lib/games';
 import { IconOrb } from './game-ui';
 
-/** h = the height (px) this rubber ball springs back to on every landing; sq = squash amount 0..1. */
-type Body = { x: number; y: number; vx: number; vy: number; r: number; a: number; h: number; sq: number; el: HTMLDivElement | null; held: boolean };
+/** h = how high above the floor the ball floats; ph = its bob phase; sq = squash amount 0..1. */
+type Body = { x: number; y: number; vx: number; vy: number; r: number; a: number; h: number; ph: number; sq: number; el: HTMLDivElement | null; held: boolean };
 
 const G = 0.35; // gravity per frame
 
@@ -49,11 +49,10 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
       b.vy = 0;
       b.a = 0;
       b.sq = 0;
-      // staggered rubber-bounce heights so the pit never moves in lockstep
-      b.h = (small ? 70 : 100) + (((i * 37) % 100) / 100) * (small ? 110 : 190);
+      // staggered float levels and phases so the pit drifts, never in lockstep
+      b.h = (small ? 12 : 18) + (((i * 53) % 100) / 100) * (small ? 56 : 96);
+      b.ph = i * 1.7;
     });
-    /** Launch speed that carries a ball back up to its rubber height. */
-    const spring = (b: Body) => Math.sqrt(2 * G * b.h);
 
     const paint = () => {
       for (const b of bodies.current) {
@@ -70,6 +69,7 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
     let raf = 0;
     const step = () => {
       if (++frame % 30 === 0) measure();
+      const t = frame / 60;
       const bs = bodies.current;
       const p = ptr.current;
       for (const b of bs) {
@@ -78,8 +78,20 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
           b.x = p.x; b.y = p.y;
           continue;
         }
-        b.vy += G;
-        b.vx *= 0.995; b.vy *= 0.995;
+        // float: above the float band gravity pulls it down; inside it a soft spring holds it
+        // at its level with a slow bob and a gentle sideways sway
+        // when the card reaches the bottom (phone layout), balls above it float on the card instead
+        const onCard = rect.b > H - 40 && b.x > rect.l - b.r && b.x < rect.r + b.r;
+        const floor = onCard ? rect.t : H;
+        const level = floor - b.r - b.h + Math.sin(t * 0.9 + b.ph) * 7;
+        if (b.y < level - 60) {
+          b.vy += G;
+          b.vx *= 0.995; b.vy *= 0.995;
+        } else {
+          b.vy += (level - b.y) * 0.012;
+          b.vx += Math.sin(t * 0.35 + b.ph * 1.3) * 0.006;
+          b.vx *= 0.97; b.vy *= 0.92;
+        }
         // pointer nudge
         const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
         if (d < b.r + 26 && d > 0.1) {
@@ -92,12 +104,11 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
         // walls (open top so balls can fly out and fall back)
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.8; }
         if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.8; }
-        // floor: rubber bounce — at least back up to the ball's own height, more if it was thrown
+        // floor: soft landing
         if (b.y > H - b.r) {
           b.y = H - b.r;
-          if (b.vy > 1) b.sq = Math.min(1, b.vy / 14 + 0.35);
-          b.vy = -Math.max(Math.abs(b.vy) * 0.72, spring(b));
-          b.vx *= 0.97;
+          if (b.vy > 4) b.sq = Math.min(0.6, b.vy / 30);
+          b.vy = -Math.abs(b.vy) * 0.3;
         }
         // card obstacle: closest point on rect
         if (rect.r > rect.l) {
@@ -108,9 +119,7 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
             const nx = od ? ox / od : 0, ny = od ? oy / od : -1;
             b.x = cx + nx * b.r; b.y = cy + ny * b.r;
             const vn = b.vx * nx + b.vy * ny;
-            if (vn < 0) { b.vx -= 1.7 * vn * nx; b.vy -= 1.7 * vn * ny; }
-            // landing on top of the card bounces like the floor
-            if (ny < -0.6) { if (b.vy > -spring(b)) { b.sq = Math.max(b.sq, 0.5); b.vy = -spring(b) * 0.8; } }
+            if (vn < 0) { b.vx -= 1.4 * vn * nx; b.vy -= 1.4 * vn * ny; }
           }
         }
       }
@@ -125,7 +134,7 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
             if (!c.held) { c.x += nx * over; c.y += ny * over; }
             const rel = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
             if (rel < 0) {
-              const imp = -rel * 0.9;
+              const imp = -rel * 0.6;
               if (!a.held) { a.vx -= imp * nx; a.vy -= imp * ny; }
               if (!c.held) { c.vx += imp * nx; c.vy += imp * ny; }
             }
@@ -194,7 +203,7 @@ export function BallPit({ obstacle, onFlick }: { obstacle: RefObject<HTMLElement
         <div
           key={g.id}
           ref={(el) => {
-            if (!bodies.current[i]) bodies.current[i] = { x: -200, y: -200, vx: 0, vy: 0, r: 30, a: 0, h: 120, sq: 0, el: null, held: false };
+            if (!bodies.current[i]) bodies.current[i] = { x: -200, y: -200, vx: 0, vy: 0, r: 30, a: 0, h: 40, ph: 0, sq: 0, el: null, held: false };
             bodies.current[i].el = el;
           }}
           onPointerDown={grab(i)}
