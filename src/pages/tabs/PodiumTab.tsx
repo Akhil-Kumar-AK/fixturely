@@ -4,14 +4,12 @@ import { useStore, entryName } from '../../lib/store';
 import { gameById } from '../../lib/games';
 import type { Tournament } from '../../lib/types';
 import { computeTable, podium } from '../../lib/tournament';
-import { Chip, Crest, Empty, cx } from '../../components/ui';
+import { Chip, Empty, cx } from '../../components/ui';
 import { alpha } from '../../lib/theme';
-import { MEDAL } from './TableTab';
 import { Venue } from '../../components/Venue';
 
 const Trophy3D = lazy(() => import('../../components/Trophy3D'));
 
-type Place = 1 | 2 | 3;
 type Rec = { p: number; w: number; d: number; l: number; pts: number } | undefined;
 type Fire = (x?: number, y?: number) => void;
 
@@ -102,13 +100,13 @@ export function PodiumTab({ t }: { t: Tournament }) {
 
           {/* trophy flanked by silver + bronze */}
           <div className="relative mx-auto mt-2 grid max-w-5xl items-end sm:grid-cols-[1fr_minmax(300px,420px)_1fr]">
-            <div className="hidden flex-col items-center pb-10 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-6} /></div>
+            <div className="hidden flex-col items-center pb-4 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><RunnerBanner place={2} shown={phase >= 4} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} /></div>
             <div className="relative h-[330px] sm:h-[420px]">
               <Suspense fallback={<div className="absolute inset-x-[30%] bottom-[20%] top-[25%] animate-pulse rounded-full bg-white/5" />}>
                 <Trophy3D gameId={g.id} accent={g.accent} medal="gold" show={phase >= 5} className="absolute inset-0" />
               </Suspense>
             </div>
-            <div className="hidden flex-col items-center pb-10 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={6} /></div>
+            <div className="hidden flex-col items-center pb-4 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><RunnerBanner place={3} shown={phase >= 3} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} /></div>
           </div>
 
           {/* champion banner */}
@@ -124,12 +122,12 @@ export function PodiumTab({ t }: { t: Tournament }) {
 
           {/* silver + bronze on phones */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:hidden">
-            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-4} /></div>
-            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={4} /></div>
+            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><RunnerBanner place={2} shown={phase >= 4} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} /></div>
+            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><RunnerBanner place={3} shown={phase >= 3} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} /></div>
           </div>
         </div>
 
-        {!reduce && <p className="pointer-events-none relative z-10 mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white/45"><MousePointerClick size={13} aria-hidden />Click anywhere for fireworks · drag the trophy to spin it · hover a card to tilt it</p>}
+        {!reduce && <p className="pointer-events-none relative z-10 mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white/45"><MousePointerClick size={13} aria-hidden />Click anywhere for fireworks · drag a trophy to spin it</p>}
       </div>
     </section>
   );
@@ -138,7 +136,7 @@ export function PodiumTab({ t }: { t: Tournament }) {
 /** Smaller silver / bronze version of the game's trophy, shown above the runner-up cards. */
 function MiniTrophy({ gameId, accent, medal, show }: { gameId: string; accent: string; medal: 'silver' | 'bronze'; show: boolean }) {
   return (
-    <div className="relative -mb-3 h-[130px] w-[150px] sm:h-[170px] sm:w-[190px]">
+    <div className="relative -mb-1 h-[150px] w-[160px] sm:h-[230px] sm:w-[230px]">
       <Suspense fallback={null}>
         <Trophy3D gameId={gameId} accent={accent} medal={medal} show={show} className="absolute inset-0" />
       </Suspense>
@@ -146,62 +144,24 @@ function MiniTrophy({ gameId, accent, medal, show }: { gameId: string; accent: s
   );
 }
 
-/* ------------------------------------------------------------------ trading card */
+/* ------------------------------------------------------------------ runner-up banner */
 
-function TradingCard({ place, big, shown, id, name, dept, rec, accent, tilt = 0 }: { place: Place; big?: boolean; shown: boolean; id?: string; name: string; dept?: string; rec: Rec; accent: string; tilt?: number }) {
-  const m = MEDAL[place - 1];
-  const [hover, setHover] = useState({ x: 0, y: 0, gx: 50, gy: 50, on: false });
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    setHover({ x: (0.5 - py) * 18, y: (px - 0.5) * 22, gx: px * 100, gy: py * 100, on: true });
-  };
-  const W = big ? 'w-[210px] sm:w-[230px]' : 'w-full max-w-[170px] sm:w-[190px] sm:max-w-none';
-  const label = place === 1 ? 'Champion' : place === 2 ? 'Silver' : 'Bronze';
+const METAL_TEXT = {
+  2: { label: 'Runner-up', grad: 'linear-gradient(180deg,#ffffff,#d8dde5 45%,#8e97a5)', glow: 'rgba(216,221,229,.35)', tone: 'text-slate-200' },
+  3: { label: 'Third place', grad: 'linear-gradient(180deg,#ffe4cc,#e0a877 45%,#9a5a2a)', glow: 'rgba(224,168,119,.35)', tone: 'text-orange-200' },
+} as const;
 
+/** Same treatment as the champion banner, in silver or bronze and a size smaller. */
+function RunnerBanner({ place, shown, name, dept, rec }: { place: 2 | 3; shown: boolean; name: string; dept?: string; rec: Rec }) {
+  const m = METAL_TEXT[place];
   return (
-    <div className={cx('relative [perspective:1000px]', W, big ? 'mt-3' : '')} onPointerMove={move} onPointerLeave={() => setHover({ x: 0, y: 0, gx: 50, gy: 50, on: false })} onPointerDown={(e) => e.stopPropagation()}>
-      <div
-        className="relative transition-transform duration-[900ms] ease-[cubic-bezier(.2,.9,.25,1.1)]"
-        style={{
-          transformStyle: 'preserve-3d',
-          transform: `rotateZ(${shown && !hover.on ? tilt : 0}deg) rotateY(${shown ? hover.y : 180}deg) rotateX(${shown ? hover.x : 0}deg) ${shown ? '' : 'translateY(30px)'}`,
-          transitionDuration: hover.on ? '120ms' : undefined,
-        }}
-      >
-        {/* front */}
-        <div className="rounded-[20px] p-[3px] shadow-[0_20px_40px_-12px_rgba(0,0,0,.8)] [backface-visibility:hidden]" style={{ background: m.bg }}>
-          <div className="relative overflow-hidden rounded-[17px] bg-gradient-to-b from-[#1b1e27] to-[#0e1015] p-3.5">
-            <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: `radial-gradient(90% 60% at 50% 0%, ${alpha(accent, 0.6)}, transparent 70%)` }} />
-            {/* foil that follows the pointer */}
-            <div className="pointer-events-none absolute inset-0 mix-blend-color-dodge transition-opacity" style={{ opacity: hover.on ? 0.75 : 0.25, background: `radial-gradient(circle at ${hover.gx}% ${hover.gy}%, rgba(255,255,255,.55), transparent 40%), linear-gradient(${110 + hover.y * 2}deg, transparent 25%, rgba(255,120,220,.35) 40%, rgba(120,220,255,.35) 52%, rgba(255,240,150,.3) 62%, transparent 75%)` }} />
-            <div className="relative flex items-center justify-between">
-              <span className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider" style={{ background: m.bg, color: m.ink }}>#{place} {label}</span>
-              <Medal size={16} style={{ color: place === 1 ? '#f7d774' : place === 2 ? '#d8dde5' : '#e0a877' }} aria-hidden />
-            </div>
-            <div className="relative mt-3 flex justify-center">
-              {id ? <Crest name={name} size={big ? 84 : 62} className="shadow-lift ring-4 ring-white/10" /> : <span className="grid place-items-center rounded-2xl bg-white/10 font-display text-xl font-extrabold text-white/50" style={{ width: big ? 84 : 62, height: big ? 84 : 62 }}>?</span>}
-            </div>
-            <div className="relative mt-3 text-center">
-              <div className={cx('truncate font-display font-extrabold', big ? 'text-xl' : 'text-base')}>{name}</div>
-              <div className="truncate text-xs text-white/55">{dept || '—'}</div>
-            </div>
-            <div className="relative mt-3 grid grid-cols-3 gap-1.5 text-center">
-              {([['W', rec?.w ?? 0, 'text-emerald-300'], ['L', rec?.l ?? 0, 'text-rose-300'], ['Pts', rec?.pts ?? 0, 'text-amber-300']] as const).map(([k, v, c]) => (
-                <div key={k} className="rounded-lg bg-white/[.06] py-1.5 ring-1 ring-white/10">
-                  <div className={cx('font-mono text-base font-bold leading-none', c)}>{v}</div>
-                  <div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-white/45">{k}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        {/* back */}
-        <div className="absolute inset-0 grid place-items-center rounded-[20px] [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ background: m.bg }}>
-          <div className="grid h-[86%] w-[84%] place-items-center rounded-[14px] border-2 border-dashed border-black/20" style={{ color: m.ink }}>
-            <div className="text-center"><Trophy size={36} className="mx-auto" aria-hidden /><div className="mt-2 font-display text-4xl font-extrabold">{place}</div></div>
-          </div>
-        </div>
+    <div className={cx('relative mt-3 max-w-full text-center transition-all duration-700', shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0')}>
+      <div className="pointer-events-none absolute -inset-x-4 -inset-y-3 -z-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(5,6,11,.7),transparent)]" aria-hidden />
+      <div className={cx('font-mono text-[10px] font-bold uppercase tracking-[0.35em]', m.tone)}>#{place} {m.label}</div>
+      <div className="mt-1 max-w-[240px] break-words px-1 font-display text-[20px] font-extrabold uppercase leading-[0.95] sm:text-[26px]" style={{ background: m.grad, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: `drop-shadow(0 3px 12px ${m.glow})` }}>{name}</div>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider sm:text-[11px]">
+        {dept && <span className="rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15">{dept}</span>}
+        {rec && <span className="rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15"><span className="text-emerald-300">{rec.w}W</span> · <span className="text-rose-300">{rec.l}L</span> · <span className="text-amber-300">{rec.pts} pts</span></span>}
       </div>
     </div>
   );
