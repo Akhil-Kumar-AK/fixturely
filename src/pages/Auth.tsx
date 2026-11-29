@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Hand, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Hand, Lock, Mail, User } from 'lucide-react';
 import { supabase } from '../lib/cloud';
 import { Segmented, TextField, cx } from '../components/ui';
 import { BallPit, kickOff } from '../components/BallPit';
@@ -7,6 +7,7 @@ import { BallPit, kickOff } from '../components/BallPit';
 /** Email + password sign in / sign up over an interactive ball pit. */
 export function AuthPage({ slug }: { slug?: string }) {
   const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,6 +17,7 @@ export function AuthPage({ slug }: { slug?: string }) {
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
+    if (mode === 'up' && name.trim().length < 2) return setMsg({ tone: 'err', text: 'Tell us your name.' });
     if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg({ tone: 'err', text: 'Enter a valid email address.' });
     if (password.length < 8) return setMsg({ tone: 'err', text: 'Passwords need at least 8 characters.' });
     kickOff();
@@ -23,7 +25,7 @@ export function AuthPage({ slug }: { slug?: string }) {
     setMsg(null);
     const { data, error } = mode === 'in'
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href } });
+      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href, data: { full_name: name.trim() } } });
     setBusy(false);
     if (error) return setMsg({ tone: 'err', text: error.message });
     if (mode === 'up' && !data.session) setMsg({ tone: 'ok', text: 'Check your inbox and confirm your email, then sign in here.' });
@@ -83,6 +85,7 @@ export function AuthPage({ slug }: { slug?: string }) {
               </p>
             </div>
             <Segmented ariaLabel="Account" value={mode} onChange={(v) => { setMode(v); setMsg(null); }} options={[{ value: 'in', label: 'Sign in' }, { value: 'up', label: 'Create account' }]} />
+            {mode === 'up' && <TextField label="Your name" maxLength={60} value={name} onChange={setName} placeholder="e.g. Priya Sharma" icon={<User size={16} />} onEnter={submit} />}
             <TextField label="Work email" type="email" maxLength={120} value={email} onChange={setEmail} placeholder="you@company.com" icon={<Mail size={16} />} onEnter={submit} />
             <TextField label="Password" type="password" maxLength={72} value={password} onChange={setPassword} placeholder="At least 8 characters" icon={<Lock size={16} />} onEnter={submit} />
             {msg && <p role={msg.tone === 'err' ? 'alert' : 'status'} className={msg.tone === 'err' ? 'rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-800 ring-1 ring-red-200' : 'rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200'}>{msg.text}</p>}

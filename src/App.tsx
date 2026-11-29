@@ -13,7 +13,7 @@ export default function App() {
   if (session === undefined) return null; // restoring the session
   if (!session) return <Branded><AuthPage slug={place.kind === 'event' ? place.slug : undefined} /></Branded>;
 
-  if (place.kind === 'home') return <Branded><HomePage email={session.user.email} /></Branded>;
+  if (place.kind === 'home') return <Branded><HomePage user={session.user} /></Branded>;
   if (place.kind === 'new') return <CreateEventPage />;
   return <EventShell key={place.slug} slug={place.slug} route={place.route} />;
 }

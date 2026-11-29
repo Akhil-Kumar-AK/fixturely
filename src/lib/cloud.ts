@@ -114,3 +114,15 @@ export function downloadJSON(state: AppState) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
+
+/** Organiser's display name from sign-up, if they gave one. */
+export const displayName = (user: { user_metadata?: Record<string, unknown> } | null | undefined) => {
+  const n = user?.user_metadata?.full_name;
+  return typeof n === 'string' && n.trim() ? n.trim() : null;
+};
+
+export async function updateDisplayName(name: string) {
+  const { error } = await supabase.auth.updateUser({ data: { full_name: name.trim() } });
+  if (error) throw error;
+  await supabase.auth.refreshSession();
+}

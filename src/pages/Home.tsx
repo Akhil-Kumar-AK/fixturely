@@ -1,6 +1,8 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent } from 'react';
-import { ArrowUpRight, CalendarDays, Check, Copy, FileUp, LogOut, Plus, Radio, Sparkles, Timer } from 'lucide-react';
-import { createEvent, deletionDate, isEnded, listMyEvents, supabase, type EventSummary } from '../lib/cloud';
+import { ArrowUpRight, CalendarDays, Check, Copy, FileUp, LogOut, Pencil, Plus, Radio, Sparkles, Timer, UserPlus } from 'lucide-react';
+import { createEvent, deletionDate, displayName, isEnded, listMyEvents, supabase, updateDisplayName, type EventSummary } from '../lib/cloud';
+import type { User } from '@supabase/supabase-js';
 import { validateImport } from '../lib/store';
 import { go } from '../lib/router';
 import { addDays, daySpan, toISO } from '../lib/tournament';
@@ -8,7 +10,7 @@ import { crestGradient, initials } from '../lib/theme';
 import type { AppState } from '../lib/types';
 import { GAMES } from '../lib/games';
 import { IconOrb } from '../components/game-ui';
-import { cx, fmtDate } from '../components/ui';
+import { Crest, Dialog, TextField, cx, fmtDate } from '../components/ui';
 
 /** An import whose dates have passed travels to /new in the history entry, so the user can pick new dates. */
 export const pendingImport = (): AppState | null => (window.history.state as { import?: AppState } | null)?.import ?? null;
@@ -38,7 +40,8 @@ function countdown(ev: EventSummary, today: string) {
   return `Deleted on ${fmtDate(deletionDate(ev.end_date), { day: 'numeric', month: 'short' })}`;
 }
 
-export function HomePage({ email }: { email?: string }) {
+export function HomePage({ user }: { user: User }) {
+  const name = displayName(user);
   const [events, setEvents] = useState<EventSummary[] | null>(null);
   const [err, setErr] = useState('');
   const [hot, setHot] = useState<string | null>(null);
@@ -80,7 +83,7 @@ export function HomePage({ email }: { email?: string }) {
           <img src="/favicon.svg" alt="" className="h-10 w-10 rounded-xl" />
           <span className="font-display text-lg font-extrabold">Fixturely</span>
           <div className="flex-1" />
-          <span className="hidden truncate text-sm text-muted sm:inline">{email}</span>
+          <NameChip user={user} name={name} />
           <button type="button" className="btn btn-ghost h-10 px-3" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden /><span className="hidden sm:inline">Sign out</span></button>
         </div>
       </header>
@@ -101,7 +104,7 @@ export function HomePage({ email }: { email?: string }) {
           </div>
 
           <div className="relative p-6 sm:p-8">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] ring-1 ring-white/15"><Sparkles size={13} className="text-orange-300" aria-hidden />Your season</div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] ring-1 ring-white/15"><Sparkles size={13} className="text-orange-300" aria-hidden />{name ? `Hey ${name.split(' ')[0]}, your season` : 'Your season'}</div>
             <h1 className="mt-4 text-[34px] font-extrabold leading-[0.92] tracking-[-0.04em] sm:text-[54px]">
               Every event,<br /><span className="text-outline text-orange-300">its own link.</span>
             </h1>
@@ -144,6 +147,45 @@ export function HomePage({ email }: { email?: string }) {
         )}
       </main>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ organiser name */
+
+function NameChip({ user, name }: { user: User; name: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(name ?? '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const save = async () => {
+    if (draft.trim().length < 2) return setErr('Enter your name');
+    setBusy(true);
+    try { await updateDisplayName(draft); setOpen(false); setErr(''); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <>
+      {name ? (
+        <button type="button" onClick={() => { setDraft(name); setOpen(true); }} title={user.email} className="group flex min-w-0 items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-paper" aria-label={`Signed in as ${name}. Edit name`}>
+          <Crest name={name} size={32} />
+          <span className="hidden max-w-[180px] truncate text-sm font-semibold sm:inline">{name}</span>
+          <Pencil size={13} className="hidden text-muted opacity-0 transition group-hover:opacity-100 sm:block" aria-hidden />
+        </button>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} title={user.email} className="btn btn-ghost h-10 px-3"><UserPlus size={16} aria-hidden /><span className="hidden sm:inline">Add your name</span></button>
+      )}
+      {createPortal(<Dialog
+        open={open}
+        title={name ? 'Edit your name' : 'What should we call you?'}
+        onClose={() => setOpen(false)}
+        actions={<>
+          <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+        </>}
+      >
+        <p className="mb-3">Shown in the header instead of your email ({user.email}).</p>
+        <TextField label="Your name" value={draft} onChange={(v) => { setDraft(v); setErr(''); }} placeholder="e.g. Priya Sharma" autoFocus error={err || undefined} onEnter={save} />
+      </Dialog>, document.body)}
+    </>
   );
 }
 
