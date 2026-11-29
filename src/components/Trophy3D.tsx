@@ -3,34 +3,41 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 type Style = 'bigears' | 'globe' | 'plate' | 'crystal' | 'cup';
-type Spec = { style: Style; metal: 'gold' | 'silver'; ball?: { color: number; seams: number } };
+type Spec = { style: Style; ball?: { color: number; seams: number } };
 
 /** Trophy design per game (original shapes, loosely inspired by famous silverware). */
 const SPEC: Record<string, Spec> = {
-  football: { style: 'bigears', metal: 'silver' },
-  foosball: { style: 'bigears', metal: 'gold' },
-  cricket: { style: 'globe', metal: 'gold' },
-  volleyball: { style: 'globe', metal: 'gold', ball: { color: 0xf8fafc, seams: 0x1d4ed8 } },
-  basketball: { style: 'globe', metal: 'gold', ball: { color: 0xea580c, seams: 0x1c1917 } },
-  throwball: { style: 'cup', metal: 'silver' },
-  badminton: { style: 'plate', metal: 'silver' },
-  tabletennis: { style: 'plate', metal: 'gold' },
-  chess: { style: 'crystal', metal: 'silver' },
-  esports: { style: 'crystal', metal: 'gold' },
-  carrom: { style: 'cup', metal: 'gold' },
-  tugofwar: { style: 'cup', metal: 'silver' },
+  football: { style: 'bigears' },
+  foosball: { style: 'bigears' },
+  cricket: { style: 'globe' },
+  volleyball: { style: 'globe', ball: { color: 0xf8fafc, seams: 0x1d4ed8 } },
+  basketball: { style: 'globe', ball: { color: 0xea580c, seams: 0x1c1917 } },
+  throwball: { style: 'cup' },
+  badminton: { style: 'plate' },
+  tabletennis: { style: 'plate' },
+  chess: { style: 'crystal' },
+  esports: { style: 'crystal' },
+  carrom: { style: 'cup' },
+  tugofwar: { style: 'cup' },
 };
 
 const v2 = (pts: [number, number][]) => pts.map(([x, y]) => new THREE.Vector2(x, y));
 const tube = (pts: [number, number, number][], r: number, mat: THREE.Material) =>
   new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))), 80, r, 14, false), mat);
 
-function build(spec: Spec, accent: THREE.Color): THREE.Group {
+export type Medal = 'gold' | 'silver' | 'bronze';
+const METAL: Record<Medal, { color: number; rough: number }> = {
+  gold: { color: 0xf0c050, rough: 0.2 },
+  silver: { color: 0xe3e8ee, rough: 0.12 },
+  bronze: { color: 0xc9824a, rough: 0.24 },
+};
+
+function build(spec: Spec, accent: THREE.Color, medal: Medal): THREE.Group {
   const g = new THREE.Group();
   const metal = new THREE.MeshPhysicalMaterial({
-    color: spec.metal === 'gold' ? 0xf0c050 : 0xe3e8ee,
+    color: METAL[medal].color,
     metalness: 1,
-    roughness: spec.metal === 'gold' ? 0.2 : 0.12,
+    roughness: METAL[medal].rough,
     clearcoat: 0.7,
     clearcoatRoughness: 0.1,
   });
@@ -40,7 +47,7 @@ function build(spec: Spec, accent: THREE.Color): THREE.Group {
   // shared plinth + base
   const plinth = add(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.45, 64), new THREE.MeshPhysicalMaterial({ color: accent.clone().multiplyScalar(0.35), metalness: 0.2, roughness: 0.3, clearcoat: 1 })));
   plinth.position.y = -0.62;
-  const glow = add(new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.025, 12, 96), new THREE.MeshBasicMaterial({ color: accent.clone().lerp(new THREE.Color(0xffffff), 0.35) })));
+  const glow = add(new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.025, 12, 96), new THREE.MeshBasicMaterial({ color: medal === 'gold' ? accent.clone().lerp(new THREE.Color(0xffffff), 0.35) : new THREE.Color(METAL[medal].color) })));
   glow.rotation.x = Math.PI / 2;
   glow.position.y = -0.4;
   const base = add(new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.4, 48), dark));
@@ -68,7 +75,7 @@ function build(spec: Spec, accent: THREE.Color): THREE.Group {
     }
     const ball = add(new THREE.Mesh(new THREE.SphereGeometry(0.62, 64, 48), spec.ball ? new THREE.MeshPhysicalMaterial({ color: spec.ball.color, roughness: 0.45, clearcoat: 0.6 }) : metal));
     ball.position.y = 2.45;
-    const seamMat = spec.ball ? new THREE.MeshStandardMaterial({ color: spec.ball.seams, roughness: 0.5 }) : new THREE.MeshPhysicalMaterial({ color: 0xb8862b, metalness: 1, roughness: 0.3 });
+    const seamMat = spec.ball ? new THREE.MeshStandardMaterial({ color: spec.ball.seams, roughness: 0.5 }) : new THREE.MeshPhysicalMaterial({ color: new THREE.Color(METAL[medal].color).multiplyScalar(0.7), metalness: 1, roughness: 0.3 });
     const ring = (rx: number, ry: number) => { const t = add(new THREE.Mesh(new THREE.TorusGeometry(0.625, 0.018, 8, 96), seamMat)); t.position.y = 2.45; t.rotation.set(rx, ry, 0); };
     ring(Math.PI / 2, 0); ring(0, 0); ring(0, Math.PI / 2); ring(0, Math.PI / 4); ring(0, -Math.PI / 4);
   } else if (spec.style === 'plate') {
@@ -105,7 +112,7 @@ function build(spec: Spec, accent: THREE.Color): THREE.Group {
  * Real 3D trophy (three.js) with metallic studio reflections. Rises into view when `show`
  * turns true, turns slowly, and can be dragged to spin.
  */
-export default function Trophy3D({ gameId, accent, show, className }: { gameId: string; accent: string; show: boolean; className?: string }) {
+export default function Trophy3D({ gameId, accent, show, className, medal = 'gold' }: { gameId: string; accent: string; show: boolean; className?: string; medal?: Medal }) {
   const host = useRef<HTMLDivElement>(null);
   const showRef = useRef(show);
   showRef.current = show;
@@ -127,7 +134,8 @@ export default function Trophy3D({ gameId, accent, show, className }: { gameId: 
     scene.environment = env;
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-    camera.position.set(0, 1.5, 8.2);
+    // runner-up trophies sit in smaller boxes, so frame them a little tighter
+    if (medal === 'gold') camera.position.set(0, 1.5, 8.2); else camera.position.set(0, 1.45, 6.9);
     camera.lookAt(0, 1.05, 0);
 
     const ac = new THREE.Color(accent);
@@ -141,7 +149,7 @@ export default function Trophy3D({ gameId, accent, show, className }: { gameId: 
       scene.add(rim);
     }
 
-    const trophy = build(SPEC[gameId] ?? SPEC.carrom, ac);
+    const trophy = build(SPEC[gameId] ?? SPEC.carrom, ac, medal);
     scene.add(trophy);
 
     const size = () => {
@@ -197,7 +205,7 @@ export default function Trophy3D({ gameId, accent, show, className }: { gameId: 
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [gameId, accent]);
+  }, [gameId, accent, medal]);
 
   return <div ref={host} className={className} aria-hidden />;
 }

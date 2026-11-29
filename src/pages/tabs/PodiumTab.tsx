@@ -102,13 +102,13 @@ export function PodiumTab({ t }: { t: Tournament }) {
 
           {/* trophy flanked by silver + bronze */}
           <div className="relative mx-auto mt-2 grid max-w-5xl items-end sm:grid-cols-[1fr_minmax(300px,420px)_1fr]">
-            <div className="hidden justify-center pb-10 sm:flex"><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-6} /></div>
+            <div className="hidden flex-col items-center pb-10 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-6} /></div>
             <div className="relative h-[330px] sm:h-[420px]">
               <Suspense fallback={<div className="absolute inset-x-[30%] bottom-[20%] top-[25%] animate-pulse rounded-full bg-white/5" />}>
-                <Trophy3D gameId={g.id} accent={g.accent} show={phase >= 5} className="absolute inset-0" />
+                <Trophy3D gameId={g.id} accent={g.accent} medal="gold" show={phase >= 5} className="absolute inset-0" />
               </Suspense>
             </div>
-            <div className="hidden justify-center pb-10 sm:flex"><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={6} /></div>
+            <div className="hidden flex-col items-center pb-10 sm:flex"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={6} /></div>
           </div>
 
           {/* champion banner */}
@@ -124,14 +124,25 @@ export function PodiumTab({ t }: { t: Tournament }) {
 
           {/* silver + bronze on phones */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:hidden">
-            <div className="flex justify-center"><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-4} /></div>
-            <div className="flex justify-center"><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={4} /></div>
+            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="silver" show={phase >= 4} /><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-4} /></div>
+            <div className="flex flex-col items-center"><MiniTrophy gameId={g.id} accent={g.accent} medal="bronze" show={phase >= 3} /><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={4} /></div>
           </div>
         </div>
 
         {!reduce && <p className="pointer-events-none relative z-10 mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white/45"><MousePointerClick size={13} aria-hidden />Click anywhere for fireworks · drag the trophy to spin it · hover a card to tilt it</p>}
       </div>
     </section>
+  );
+}
+
+/** Smaller silver / bronze version of the game's trophy, shown above the runner-up cards. */
+function MiniTrophy({ gameId, accent, medal, show }: { gameId: string; accent: string; medal: 'silver' | 'bronze'; show: boolean }) {
+  return (
+    <div className="relative -mb-3 h-[130px] w-[150px] sm:h-[170px] sm:w-[190px]">
+      <Suspense fallback={null}>
+        <Trophy3D gameId={gameId} accent={accent} medal={medal} show={show} className="absolute inset-0" />
+      </Suspense>
+    </div>
   );
 }
 
