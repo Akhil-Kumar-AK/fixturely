@@ -134,9 +134,6 @@ export default function Trophy3D({ gameId, accent, show, className, medal = 'gol
     scene.environment = env;
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-    // runner-up trophies sit in smaller boxes, so frame them a little tighter
-    if (medal === 'gold') camera.position.set(0, 1.5, 8.2); else camera.position.set(0, 1.45, 6.9);
-    camera.lookAt(0, 1.05, 0);
 
     const ac = new THREE.Color(accent);
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
@@ -152,10 +149,20 @@ export default function Trophy3D({ gameId, accent, show, className, medal = 'gol
     const trophy = build(SPEC[gameId] ?? SPEC.carrom, ac, medal);
     scene.add(trophy);
 
+    // frame the whole trophy (plus room for its bob and handles) whatever its shape or the box size
+    const bounds = new THREE.Box3().setFromObject(trophy);
+    const centre = bounds.getCenter(new THREE.Vector3());
+    const dims = bounds.getSize(new THREE.Vector3());
     const size = () => {
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const fitH = (dims.y / 2) / Math.tan(vFov / 2);
+      const fitW = (Math.max(dims.x, dims.z) / 2) / (Math.tan(vFov / 2) * camera.aspect);
+      const dist = Math.max(fitH, fitW) * 1.06 + Math.max(dims.x, dims.z) * 0.32;
+      camera.position.set(0, centre.y + dims.y * 0.08, dist);
+      camera.lookAt(0, centre.y, 0);
       camera.updateProjectionMatrix();
     };
     size();
