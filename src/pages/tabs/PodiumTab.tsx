@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent } from 'react';
 import { Medal, MousePointerClick, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { useStore, entryName } from '../../lib/store';
 import { gameById } from '../../lib/games';
 import type { Tournament } from '../../lib/types';
 import { computeTable, podium } from '../../lib/tournament';
 import { Chip, Crest, Empty, cx } from '../../components/ui';
-import { alpha, initials } from '../../lib/theme';
+import { alpha } from '../../lib/theme';
 import { MEDAL } from './TableTab';
+import { Venue } from '../../components/Venue';
+
+const Trophy3D = lazy(() => import('../../components/Trophy3D'));
 
 type Place = 1 | 2 | 3;
 type Rec = { p: number; w: number; d: number; l: number; pts: number } | undefined;
@@ -61,12 +64,7 @@ export function PodiumTab({ t }: { t: Tournament }) {
 
   return (
     <section className="relative isolate overflow-hidden rounded-[28px] bg-[#05060b] text-white shadow-lift" aria-label="Podium">
-      {/* night sky */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(80% 60% at 50% 110%, ${alpha(g.accent, 0.55)}, transparent 70%), radial-gradient(60% 50% at 50% 0%, #1a1f3a, transparent 75%)` }} aria-hidden />
-      <Stars />
-      {/* searchlights */}
-      <div className="pointer-events-none absolute bottom-0 left-[12%] h-[140%] w-[40%] origin-bottom" style={{ background: 'linear-gradient(to top, rgba(255,255,255,.16), transparent 75%)', clipPath: 'polygon(46% 100%, 54% 100%, 100% 0, 0 0)', animation: 'search-l 6s ease-in-out infinite alternate' }} aria-hidden />
-      <div className="pointer-events-none absolute bottom-0 right-[12%] h-[140%] w-[40%] origin-bottom" style={{ background: 'linear-gradient(to top, rgba(255,255,255,.16), transparent 75%)', clipPath: 'polygon(46% 100%, 54% 100%, 100% 0, 0 0)', animation: 'search-r 7s ease-in-out infinite alternate' }} aria-hidden />
+      <Venue game={g} />
 
       {/* header */}
       <div className="relative z-20 flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-6">
@@ -83,7 +81,7 @@ export function PodiumTab({ t }: { t: Tournament }) {
       </div>
 
       {/* stage (click to launch fireworks) */}
-      <div ref={stageRef} className="relative min-h-[620px] cursor-crosshair px-4 pb-8 pt-4 sm:min-h-[520px] sm:px-8" onPointerDown={launch}>
+      <div ref={stageRef} className="relative cursor-crosshair px-4 pb-8 pt-2 sm:px-8" onPointerDown={launch}>
         {!reduce && <Fireworks fireRef={fire} colors={colors} />}
 
         {/* countdown */}
@@ -95,56 +93,45 @@ export function PodiumTab({ t }: { t: Tournament }) {
         {/* camera flash on the reveal */}
         {phase === 5 && !reduce && <div key={`flash${run}`} className="pointer-events-none absolute inset-0 z-30 bg-white" style={{ animation: 'flash .9s ease-out forwards' }} aria-hidden />}
 
-        <div className={cx('relative z-10 grid items-end gap-4 transition-opacity duration-500 sm:grid-cols-[1fr_1.25fr_1fr] sm:gap-6', phase < 3 ? 'opacity-0' : 'opacity-100')}>
-          {/* champion column (first on mobile) */}
-          <div className="order-1 flex flex-col items-center sm:order-2">
-            <TrophyCup show={phase >= 5} label={p.gold ? initials(name(p.gold)) : '?'} accent={g.accent} />
-            <div className={cx('mt-2 font-mono text-[10px] font-bold uppercase tracking-[0.35em] text-amber-300 transition-all duration-700', phase >= 5 ? 'opacity-100' : 'opacity-0')} aria-live="polite">{p.final ? 'Champion' : 'Leading the table'}</div>
-            <TradingCard place={1} big shown={phase >= 5} id={p.gold} name={p.gold ? name(p.gold) : 'TBD'} dept={dept(p.gold)} rec={rec(p.gold)} accent={g.accent} />
+        <div className={cx('relative z-10 transition-opacity duration-500', phase < 3 ? 'opacity-0' : 'opacity-100')}>
+          {/* poster title */}
+          <div className="text-center">
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.4em] text-white/60 sm:text-[11px]">{brand.event}</div>
+            <div className="mt-1 font-display text-[30px] font-extrabold uppercase leading-[0.95] tracking-[0.02em] sm:text-[46px]" style={{ textShadow: `0 0 30px ${alpha(g.accent, 0.9)}, 0 2px 0 rgba(0,0,0,.5)` }}>{g.name}<br className="sm:hidden" /> <span className="text-outline">Champions</span></div>
           </div>
-          {/* silver + bronze (side by side on mobile) */}
-          <div className="order-2 grid grid-cols-2 gap-3 sm:contents">
-            <div className="flex justify-center sm:order-1 sm:pb-6"><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-5} /></div>
-            <div className="flex justify-center sm:order-3 sm:pb-2"><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={5} /></div>
+
+          {/* trophy flanked by silver + bronze */}
+          <div className="relative mx-auto mt-2 grid max-w-5xl items-end sm:grid-cols-[1fr_minmax(300px,420px)_1fr]">
+            <div className="hidden justify-center pb-10 sm:flex"><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-6} /></div>
+            <div className="relative h-[330px] sm:h-[420px]">
+              <Suspense fallback={<div className="absolute inset-x-[30%] bottom-[20%] top-[25%] animate-pulse rounded-full bg-white/5" />}>
+                <Trophy3D gameId={g.id} accent={g.accent} show={phase >= 5} className="absolute inset-0" />
+              </Suspense>
+            </div>
+            <div className="hidden justify-center pb-10 sm:flex"><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={6} /></div>
+          </div>
+
+          {/* champion banner */}
+          <div className={cx('relative -mt-2 text-center transition-all duration-700', phase >= 5 ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0')} aria-live="polite">
+            <div className="pointer-events-none absolute inset-x-[8%] -inset-y-4 -z-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(5,6,11,.75),transparent)]" aria-hidden />
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.45em] text-amber-300">{p.final ? 'Champion' : 'Leading the table'}</div>
+            <div className="mx-auto mt-1 max-w-full break-words px-2 font-display text-[30px] font-extrabold uppercase leading-[0.95] sm:truncate sm:text-[52px] sm:leading-none" style={{ background: 'linear-gradient(180deg,#fff7d6,#f7d774 45%,#c8901c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 4px 18px rgba(247,215,116,.35))' }}>{p.gold ? name(p.gold) : 'TBD'}</div>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider">
+              {dept(p.gold) && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{dept(p.gold)}</span>}
+              {rec(p.gold) && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15"><span className="text-emerald-300">{rec(p.gold)!.w}W</span> · <span className="text-rose-300">{rec(p.gold)!.l}L</span> · <span className="text-amber-300">{rec(p.gold)!.pts} pts</span></span>}
+            </div>
+          </div>
+
+          {/* silver + bronze on phones */}
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:hidden">
+            <div className="flex justify-center"><TradingCard place={2} shown={phase >= 4} id={p.silver} name={p.silver ? name(p.silver) : 'TBD'} dept={dept(p.silver)} rec={rec(p.silver)} accent={g.accent} tilt={-4} /></div>
+            <div className="flex justify-center"><TradingCard place={3} shown={phase >= 3} id={p.bronze} name={p.bronze ? name(p.bronze) : 'TBD'} dept={dept(p.bronze)} rec={rec(p.bronze)} accent={g.accent} tilt={4} /></div>
           </div>
         </div>
 
-        {!reduce && <p className="pointer-events-none relative z-10 mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white/45"><MousePointerClick size={13} aria-hidden />Click anywhere to launch fireworks · hover a card to tilt it</p>}
+        {!reduce && <p className="pointer-events-none relative z-10 mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white/45"><MousePointerClick size={13} aria-hidden />Click anywhere for fireworks · drag the trophy to spin it · hover a card to tilt it</p>}
       </div>
     </section>
-  );
-}
-
-/* ------------------------------------------------------------------ trophy */
-
-function TrophyCup({ show, label, accent }: { show: boolean; label: string; accent: string }) {
-  const gold = 'linear-gradient(90deg,#8a5a06 0%,#d9a521 18%,#ffe9a3 38%,#f7d774 52%,#d9a521 72%,#8a5a06 100%)';
-  return (
-    <div className="relative grid h-[210px] w-[220px] place-items-center sm:h-[230px]" aria-hidden>
-      {/* rotating light rays */}
-      <div className={cx('absolute left-1/2 top-[42%] h-[380px] w-[380px] rounded-full transition-opacity duration-700', show ? 'opacity-100' : 'opacity-0')} style={{ translate: '-50% -50%', background: 'repeating-conic-gradient(from 0deg, rgba(255,225,140,.22) 0deg 7deg, transparent 7deg 18deg)', maskImage: 'radial-gradient(circle, #000 18%, transparent 68%)', WebkitMaskImage: 'radial-gradient(circle, #000 18%, transparent 68%)', animation: 'stage-spin 24s linear infinite' }} />
-      <div className={cx('absolute left-1/2 top-[40%] h-40 w-40 rounded-full blur-2xl transition-opacity duration-700', show ? 'opacity-100' : 'opacity-0')} style={{ translate: '-50% -50%', background: `radial-gradient(circle, rgba(255,215,110,.7), ${alpha(accent, 0.35)} 60%, transparent 70%)` }} />
-      <div className={cx('relative flex flex-col items-center transition-all duration-[1100ms] ease-[cubic-bezier(.2,.9,.25,1.2)]', show ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-16 scale-50 opacity-0')}>
-        <div className="flex flex-col items-center" style={{ animation: show ? 'trophy-float 3.2s ease-in-out infinite' : undefined }}>
-          {/* cup */}
-          <div className="relative">
-            <span className="absolute -left-[26px] top-[12px] h-[56px] w-[44px] rounded-full border-[8px] border-[#c9921a] [clip-path:inset(0_50%_0_0)]" />
-            <span className="absolute -right-[26px] top-[12px] h-[56px] w-[44px] rounded-full border-[8px] border-[#c9921a] [clip-path:inset(0_0_0_50%)]" />
-            <div className="relative h-[96px] w-[118px] overflow-hidden rounded-b-[62px] rounded-t-[6px]" style={{ background: gold }}>
-              <span className="absolute inset-y-0 w-[30%] bg-gradient-to-r from-transparent via-white/70 to-transparent" style={{ animation: 'cup-shine 3s ease-in-out infinite' }} />
-              <span className="absolute left-1/2 top-6 -translate-x-1/2 text-[#7a4f05]"><Trophy size={30} strokeWidth={2.4} /></span>
-            </div>
-            <span className="absolute -top-[7px] left-1/2 h-[16px] w-[126px] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse at center, #6b4505 45%, #ffe9a3 52%, #d9a521 75%)' }} />
-          </div>
-          {/* stem + base */}
-          <div className="h-[30px] w-[20px]" style={{ background: gold }} />
-          <div className="h-[10px] w-[50px] rounded-full" style={{ background: gold }} />
-          <div className="mt-0.5 grid h-[34px] w-[112px] place-items-center rounded-md bg-gradient-to-b from-[#4a2c14] to-[#24140a] shadow-[0_12px_24px_-8px_rgba(0,0,0,.8)]">
-            <span className="rounded-sm bg-gradient-to-r from-[#d9a521] via-[#ffe9a3] to-[#d9a521] px-2 font-display text-[11px] font-extrabold tracking-widest text-[#4a3000]">{label}</span>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -210,15 +197,6 @@ function TradingCard({ place, big, shown, id, name, dept, rec, accent, tilt = 0 
 }
 
 /* ------------------------------------------------------------------ sky + fireworks */
-
-function Stars() {
-  const stars = useMemo(() => Array.from({ length: 60 }, () => ({ x: Math.random() * 100, y: Math.random() * 70, s: Math.random() * 1.6 + 0.6, d: Math.random() * 3 })), []);
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {stars.map((s, i) => <span key={i} className="absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animation: `o3d-glow ${2 + s.d}s ease-in-out ${s.d}s infinite`, opacity: 0.7 }} />)}
-    </div>
-  );
-}
 
 type Rocket = { x: number; y: number; tx: number; ty: number; vy: number; c: string };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; s: number };
