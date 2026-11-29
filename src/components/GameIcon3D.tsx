@@ -7,11 +7,11 @@ const NATURAL: Record<string, number> = {
   volleyball: 70, tugofwar: 92, basketball: 68, throwball: 54, foosball: 86, esports: 58,
 };
 
-/** The game's animated 3D object, shrunk to icon size (same art as the cards), with no background. */
+/** The game's 3D object, shrunk to icon size (same art as the cards), shown still with no background. */
 export function GameIcon3D({ game, size = 34 }: { game: GameDef; size?: number }) {
   const fit = (size * 1.05) / (NATURAL[game.id] ?? 80);
   return (
-    <span className="relative shrink-0" style={{ width: size, height: size }} aria-hidden>
+    <span className="still relative shrink-0" style={{ width: size, height: size }} aria-hidden>
       <span className="pointer-events-none absolute left-1/2 top-1/2" style={{ transform: `translate(-50%, -50%) scale(${fit})` }}>
         <Object3D game={game} />
       </span>
