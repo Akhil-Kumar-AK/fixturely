@@ -10,6 +10,7 @@ export default function App() {
   const session = useSession();
 
   if (!cloudConfigured) return <NotConfigured />;
+
   if (session === undefined) return null; // restoring the session
   if (!session) return <Branded><AuthPage slug={place.kind === 'event' ? place.slug : undefined} /></Branded>;
 
