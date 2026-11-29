@@ -12,7 +12,7 @@ import { GamePage } from './GamePage';
 import { Onboarding } from './Onboarding';
 import { pendingImport, importAsNewEvent } from './Home';
 
-export function applyBrand(brand: Pick<Brand, 'primary' | 'secondary'>, title = 'Matchday') {
+export function applyBrand(brand: Pick<Brand, 'primary' | 'secondary'>, title = 'Fixturely') {
   const r = document.documentElement.style;
   r.setProperty('--brand', brand.primary);
   r.setProperty('--brand-ink', inkOn(brand.primary));
@@ -86,7 +86,7 @@ export function EventShell({ slug, route }: { slug: string; route: Route }) {
   const ended = row ? isEnded(row.end_date) : false;
 
   useEffect(() => {
-    if (row) applyBrand(brand, brand.event ? `${brand.event} · Matchday` : 'Matchday');
+    if (row) applyBrand(brand, brand.event ? `${brand.event} · Fixturely` : 'Fixturely');
   }, [row, brand]);
 
   // Autosave: debounce store changes and write the whole event to Supabase.
@@ -165,7 +165,7 @@ function Ended({ row }: { row: EventRow }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const state: AppState = row.state ?? { brand: emptyBrand(), games: [], tournaments: {} };
-  useEffect(() => applyBrand(state.brand, `${row.name} has ended · Matchday`), [row]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => applyBrand(state.brand, `${row.name} has ended · Fixturely`), [row]); // eslint-disable-line react-hooks/exhaustive-deps
   const remove = async () => {
     setBusy(true);
     try { await deleteEvent(row.id); go('/'); } finally { setBusy(false); }
@@ -199,7 +199,7 @@ function Ended({ row }: { row: EventRow }) {
           <button type="button" className="btn bg-red-700 text-white hover:bg-red-800" disabled={busy} onClick={remove}>Delete event</button>
         </>}
       >
-        This permanently removes {row.name} and its results from Matchday. It can't be undone, so export it first if you might need it.
+        This permanently removes {row.name} and its results from Fixturely. It can't be undone, so export it first if you might need it.
       </Dialog>
     </Centered>
   );

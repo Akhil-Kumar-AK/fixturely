@@ -1,6 +1,6 @@
-# Matchday
+# Fixturely
 
-Matchday is a white-label tournament manager for corporate sports and games events. You set up the company and event, register teams or players, generate fixtures, record scores, and follow tables, brackets, the schedule and the podium.
+Fixturely is a white-label tournament manager for corporate sports and games events. You set up the company and event, register teams or players, generate fixtures, record scores, and follow tables, brackets, the schedule and the podium.
 
 Each event lives at its own link, `https://<your-site>/<company-name>`. Organisers sign in with email and password; events are saved to Supabase and stay editable until the event's end date. After that the link is read-only (export only), and a daily job deletes the event 7 days later. An exported file can be imported again as a new event with new dates.
 
@@ -19,7 +19,7 @@ Both work on their free plans. Supabase stores the data and handles sign-in; Ver
 
 1. Import this GitHub repository at [vercel.com/new](https://vercel.com/new). The framework (Vite), build command and output folder come from [`vercel.json`](vercel.json), which also sends every path such as `/northwind-labs` to the app.
 2. Add two **Environment Variables**: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then deploy.
-3. Back in Supabase, open **Authentication → URL Configuration** and set **Site URL** to your Vercel address (for example `https://matchday.vercel.app`). Add the same address followed by `/**` to **Redirect URLs**, so confirmation and password-reset emails return to the app.
+3. Back in Supabase, open **Authentication → URL Configuration** and set **Site URL** to your Vercel address (for example `https://fixturely.vercel.app`). Add the same address followed by `/**` to **Redirect URLs**, so confirmation and password-reset emails return to the app.
 
 ### Free-plan notes
 

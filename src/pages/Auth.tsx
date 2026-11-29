@@ -40,7 +40,7 @@ export function AuthPage({ slug }: { slug?: string }) {
         <div className="pat pat-dots text-white opacity-[0.06]" aria-hidden />
         <div className="relative flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-ink"><Trophy size={20} aria-hidden /></span>
-          <span className="font-display text-lg font-extrabold">Matchday</span>
+          <span className="font-display text-lg font-extrabold">Fixturely</span>
         </div>
         <h2 className="relative mt-auto text-[52px] font-extrabold leading-[0.92] tracking-[-0.04em]">Run your company<br />games day.</h2>
         <p className="relative mt-4 max-w-md text-white/70">Fixtures, scores, tables and podiums for every game, on one link for your whole event.</p>
@@ -54,7 +54,7 @@ export function AuthPage({ slug }: { slug?: string }) {
           <div>
             <div className="mb-6 flex items-center gap-2.5 lg:hidden">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-white"><Trophy size={20} aria-hidden /></span>
-              <span className="font-display text-lg font-extrabold">Matchday</span>
+              <span className="font-display text-lg font-extrabold">Fixturely</span>
             </div>
             <h1 className="text-3xl font-extrabold">{mode === 'in' ? 'Welcome back' : 'Create your account'}</h1>
             <p className="mt-1 text-sm text-muted">

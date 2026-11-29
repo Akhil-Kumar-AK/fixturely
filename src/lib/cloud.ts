@@ -110,7 +110,7 @@ export function downloadJSON(state: AppState) {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${(state.brand.event || 'matchday').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+  a.download = `${(state.brand.event || 'fixturely').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

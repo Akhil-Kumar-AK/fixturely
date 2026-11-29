@@ -125,7 +125,7 @@ export function Onboarding({ editing, onCreate, onImportFile, startStep = 0, not
         navigate({ page: 'overview' });
       }
     } catch (err) {
-      setFailure(err instanceof SyntaxError || !(err as Error).message ? 'That file is not a Matchday event export.' : (err as Error).message);
+      setFailure(err instanceof SyntaxError || !(err as Error).message ? 'That file is not a Fixturely event export.' : (err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -168,7 +168,7 @@ export function Onboarding({ editing, onCreate, onImportFile, startStep = 0, not
         <div className="relative flex items-center gap-2.5">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-ink shadow-lift"><Trophy size={22} aria-hidden /></span>
           <div>
-            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Matchday</div>
+            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Fixturely</div>
             <div className="text-xs opacity-80">{editing ? 'Event settings' : 'Corporate games, sorted'}</div>
           </div>
         </div>
@@ -217,7 +217,7 @@ export function Onboarding({ editing, onCreate, onImportFile, startStep = 0, not
         <div className="flex items-center gap-2.5 lg:invisible">
           <span className="grid h-10 w-10 place-items-center rounded-xl text-white" style={{ background: b.primary, color: ink }}><Trophy size={20} aria-hidden /></span>
           <div>
-            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Matchday</div>
+            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Fixturely</div>
             <div className="text-xs text-muted">{editing ? 'Event settings' : 'Set up your company games'}</div>
           </div>
         </div>

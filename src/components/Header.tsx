@@ -66,7 +66,7 @@ export function Header({ route, eventId }: { route: Route; eventId: string }) {
       setMsg('Event imported into this link');
       navigate({ page: 'overview' });
     } catch {
-      setMsg('That file is not a Matchday export');
+      setMsg('That file is not a Fixturely export');
     }
   };
 
@@ -132,7 +132,7 @@ export function Header({ route, eventId }: { route: Route; eventId: string }) {
           <button type="button" className="btn bg-red-700 text-white hover:bg-red-800" disabled={busy} onClick={removeEvent}>Delete event</button>
         </>}
       >
-        This permanently deletes {brand.event || 'this event'}, its link, entries, fixtures and results from Matchday. It can't be undone. Export a JSON copy first if you might need it.
+        This permanently deletes {brand.event || 'this event'}, its link, entries, fixtures and results from Fixturely. It can't be undone. Export a JSON copy first if you might need it.
       </Dialog>
     </header>
   );

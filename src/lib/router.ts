@@ -30,7 +30,7 @@ export const setCurrentSlug = (s: string) => { currentSlug = s; };
 export const href = (r: Route, slug = currentSlug) =>
   `/${slug}` + (r.page === 'game' ? `/game/${r.id}/${r.tab}` : r.page === 'settings' ? '/settings' : '');
 
-const EVT = 'matchday:navigate';
+const EVT = 'fixturely:navigate';
 
 export function go(path: string, replace = false, state: unknown = {}) {
   if (path === window.location.pathname && !replace) return;

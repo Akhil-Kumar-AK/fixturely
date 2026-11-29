@@ -1,4 +1,4 @@
--- Matchday: one row per event. Run this once in the Supabase SQL editor (or `supabase db push`).
+-- Fixturely: one row per event. Run this once in the Supabase SQL editor (or `supabase db push`).
 --
 -- Access model
 --   * Only signed-in organisers can see their own events (no public access).

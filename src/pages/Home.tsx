@@ -35,10 +35,10 @@ export function HomePage({ email }: { email?: string }) {
     if (!f) return;
     try {
       const data = validateImport(JSON.parse(await f.text()));
-      if (!data) throw new Error('That file is not a Matchday event export.');
+      if (!data) throw new Error('That file is not a Fixturely event export.');
       await importAsNewEvent(data);
     } catch (x) {
-      setErr(x instanceof SyntaxError ? 'That file is not a Matchday event export.' : (x as Error).message);
+      setErr(x instanceof SyntaxError ? 'That file is not a Fixturely event export.' : (x as Error).message);
     }
   };
 
@@ -48,7 +48,7 @@ export function HomePage({ email }: { email?: string }) {
       <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center gap-3 px-4 sm:px-6">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-white"><Trophy size={20} aria-hidden /></span>
-          <span className="font-display text-lg font-extrabold">Matchday</span>
+          <span className="font-display text-lg font-extrabold">Fixturely</span>
           <div className="flex-1" />
           <span className="hidden truncate text-sm text-muted sm:inline">{email}</span>
           <button type="button" className="btn btn-ghost h-10 px-3" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden /><span className="hidden sm:inline">Sign out</span></button>
@@ -78,7 +78,7 @@ export function HomePage({ email }: { email?: string }) {
         {events === null && !err && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-[24px] bg-white ring-1 ring-line" />)}</div>}
 
         {events?.length === 0 && (
-          <Empty icon={<CalendarDays size={26} />} title="No events yet" body="Create your first event, or import a Matchday export file." action={<a href="/new" className="btn btn-primary"><Plus size={16} aria-hidden />New event</a>} />
+          <Empty icon={<CalendarDays size={26} />} title="No events yet" body="Create your first event, or import a Fixturely export file." action={<a href="/new" className="btn btn-primary"><Plus size={16} aria-hidden />New event</a>} />
         )}
 
         {!!events?.length && (
