@@ -5,7 +5,7 @@ import { gameById } from '../lib/games';
 import { go, href, navigate, type Route } from '../lib/router';
 import { deleteEvent, downloadJSON, supabase } from '../lib/cloud';
 import { Crest, Dialog, Dropdown, cx } from './ui';
-import { GameBadge } from './game-ui';
+import { GameEmblem } from './GameEmblem';
 
 export function Header({ route, eventId }: { route: Route; eventId: string }) {
   const brand = useStore((s) => s.brand);
@@ -72,7 +72,7 @@ export function Header({ route, eventId }: { route: Route; eventId: string }) {
 
   const gameOptions = games.map((id) => {
     const g = gameById(id);
-    return { value: id, label: g.name, icon: <GameBadge game={g} size={24} /> };
+    return { value: id, label: g.name, icon: <GameEmblem game={g} size={30} /> };
   });
   const onOverview = route.page === 'overview';
 
