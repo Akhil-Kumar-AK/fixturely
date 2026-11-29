@@ -3,6 +3,7 @@ import { ArrowRight, Hand, Lock, Mail, User } from 'lucide-react';
 import { supabase } from '../lib/cloud';
 import { Segmented, TextField, cx } from '../components/ui';
 import { BallPit, kickOff } from '../components/BallPit';
+import { Logo } from '../components/Logo';
 
 /** Email + password sign in / sign up over an interactive ball pit. */
 export function AuthPage({ slug }: { slug?: string }) {
@@ -56,10 +57,7 @@ export function AuthPage({ slug }: { slug?: string }) {
 
       {/* brand + headline (balls pass behind; clicks fall through) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-5 pt-5 sm:px-10 sm:pt-8">
-        <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="h-10 w-10 rounded-xl shadow-lift" />
-          <span className="font-display text-lg font-extrabold">Fixturely</span>
-        </div>
+        <Logo size={44} tone="light" className="pointer-events-auto" textClass="text-[26px]" />
         <h1 className="mt-8 max-w-[560px] text-[40px] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_4px_30px_rgba(0,0,0,.6)] sm:mt-14 sm:text-[72px]">
           Kick off<br />your games <span className="text-outline text-orange-400">day.</span>
         </h1>

@@ -9,6 +9,7 @@ import { Chip, Crest, DatePicker, HexColorInput, Swatch, TextField, cx } from '.
 import { IconOrb, Pattern } from '../components/game-ui';
 import { Object3D } from '../components/Object3D';
 import { navigate } from '../lib/router';
+import { LogoMark, Wordmark } from '../components/Logo';
 
 const STEPS = [
   { label: 'Company', icon: Building2 },
@@ -166,9 +167,9 @@ export function Onboarding({ editing, onCreate, onImportFile, startStep = 0, not
         <div className="absolute -bottom-32 -left-24 h-80 w-80 rounded-full opacity-25" style={{ background: b.secondary }} aria-hidden />
         <div className="absolute -right-16 top-24 h-48 w-48 rounded-full border-[22px] opacity-15" style={{ borderColor: 'currentColor' }} aria-hidden />
         <div className="relative flex items-center gap-2.5">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-ink shadow-lift"><Trophy size={22} aria-hidden /></span>
-          <div>
-            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Fixturely</div>
+          <LogoMark size={44} className="drop-shadow-lg" />
+          <div className="leading-tight">
+            <Wordmark tone="current" className="text-[22px]" />
             <div className="text-xs opacity-80">{editing ? 'Event settings' : 'Corporate games, sorted'}</div>
           </div>
         </div>
@@ -215,9 +216,9 @@ export function Onboarding({ editing, onCreate, onImportFile, startStep = 0, not
       <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 py-6 sm:px-8 sm:py-10">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 lg:invisible">
-          <span className="grid h-10 w-10 place-items-center rounded-xl text-white" style={{ background: b.primary, color: ink }}><Trophy size={20} aria-hidden /></span>
+          <LogoMark size={40} />
           <div>
-            <div className="font-display text-lg font-extrabold leading-tight tracking-tight">Fixturely</div>
+            <Wordmark className="text-[20px] leading-tight" />
             <div className="text-xs text-muted">{editing ? 'Event settings' : 'Set up your company games'}</div>
           </div>
         </div>

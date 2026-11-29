@@ -10,6 +10,7 @@ import { crestGradient, initials } from '../lib/theme';
 import type { AppState } from '../lib/types';
 import { GAMES } from '../lib/games';
 import { IconOrb } from '../components/game-ui';
+import { Logo } from '../components/Logo';
 import { Crest, Dialog, TextField, cx, fmtDate } from '../components/ui';
 
 /** An import whose dates have passed travels to /new in the history entry, so the user can pick new dates. */
@@ -80,8 +81,7 @@ export function HomePage({ user }: { user: User }) {
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center gap-3 px-4 sm:px-6">
-          <img src="/favicon.svg" alt="" className="h-10 w-10 rounded-xl" />
-          <span className="font-display text-lg font-extrabold">Fixturely</span>
+          <a href="/" aria-label="Fixturely home"><Logo size={38} /></a>
           <div className="flex-1" />
           <NameChip user={user} name={name} />
           <button type="button" className="btn btn-ghost h-10 px-3" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden /><span className="hidden sm:inline">Sign out</span></button>
